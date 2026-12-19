@@ -94,3 +94,12 @@ The application was migrated from [`kumarPint00/junk/plot-to-ghar`](https://gith
 ## Web UI
 
 Web is already implemented as a responsive Next.js PWA. The web app includes project dashboard, property journey, construction studio, editable project controls, budget and loan screens, materials, evidence library, reports, reminders, and append-only financial ledger. Run `cd web && npm install && npm test && npm run typecheck && npm run build`.
+
+## Design Studio v2.7
+Use **Construction Studio → Design** (shareable view: `/?view=build&tab=design`).
+- Edit and save a rectangular site brief, including orientation, floor requirements, finish choices, unresolved constraints and review notes.
+- Optional 45 × 24 ft mixed-use corner concept, with gross ground zoning; no inferred buildable area, structure, transformer safety, or approval.
+- 24 project-specific copyable prompts (12 visualization, 12 planning). Generation is manual using the user's preferred AI tool; no API key, paid service or automatic generation.
+- Import actual concept images or drawing PDFs (up to 12 files per record, 8 MB each), link them to one or more prompts, preview and filter the gallery. The same records are available under Documents; local attachments are included in full standalone backups.
+- Design data is additive to existing project configuration. No financial transactions, budgets, approved drawings, or actual progress records are changed by design edits.
+- The repository contains only reusable templates: private property photographs, AI renders and personal records must be imported inside the authenticated application.

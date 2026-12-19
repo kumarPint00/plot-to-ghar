@@ -516,3 +516,22 @@ input[type="range"]{accent-color:#19ad7d}
   .headerShare { width:38px; height:38px; padding:0; }
   .headerShare span { display:none; }
 }
+
+/* Architecture design workspace */
+.designStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.designStats>div{display:grid;gap:4px;padding:12px;border:1px solid #dce4ec;border-radius:14px;background:#f8fafc}
+.designStats b{font-size:1.2rem;color:#173d36}.designStats span,.designStats small{font-size:.76rem;color:#52647a}
+.designPlan{width:100%;height:auto;max-width:660px;display:block;margin:auto}
+.designOutline{border:2px solid #7a9e96;background:#e8f3ef;display:grid;place-content:center;text-align:center;max-height:280px;margin:12px auto;padding:10px;min-height:80px}
+.designPromptGrid,.designGallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.designPrompt{display:flex;flex-direction:column;text-align:left;gap:5px;min-height:70px;border:1px solid #d7e2e9;border-radius:12px;padding:10px;background:white;color:#253d45}
+.designPrompt.selected{border-color:#16866b;background:#e8f5f0}
+.designTags{border:1px solid #dce4ec;border-radius:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
+.designTags label{display:flex;flex-direction:row;align-items:center;gap:6px;font-size:.82rem;min-height:34px}.designTags input{width:auto;min-width:16px;min-height:16px}
+.designImages{display:grid;gap:8px}.designPreview{display:block;text-align:left;width:100%;padding:0;border:1px solid #dce4ec;border-radius:10px;overflow:hidden;background:#f8fafc;color:#263746}
+.designPreview img{display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#e7edf2}.designPreview>span{display:block;padding:8px;overflow-wrap:anywhere}
+.designPlaceholder{min-height:85px;display:grid!important;place-content:center;justify-items:center}
+.designTagList{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.designTagList span{background:#e8f5f0;color:#176b55;border-radius:20px;padding:4px 8px;font-size:.72rem}
+.designStudio .warning{display:flex;gap:8px;align-items:flex-start}.designStudio .warning svg{flex-shrink:0}
+.designStudio button:focus-visible,.designStudio input:focus-visible,.designStudio textarea:focus-visible,.designStudio select:focus-visible{outline:2px solid #16866b;outline-offset:2px}
+@media(max-width:520px){.designGallery{grid-template-columns:1fr}.designStats{gap:6px}.designStats>div{padding:8px}.designStats b{font-size:1rem}.designTags{grid-template-columns:1fr}}

@@ -157,9 +157,15 @@ export type ProjectReminder = {
   lastNotifiedDate?: string;
   notes?: string;
 };
+export type DesignBrief = {
+  lengthFt: number; widthFt: number; frontage: string; sideRoad: string;
+  ground: string; first: string; roof: string; constraints: string; finish: string; decisions: string; reviewNotes: string;
+};
+
 export type ConstructionDocument = {
   id: string;
   title: string;
+  designPromptIds?: string[];
   category: 'REGISTRY' | 'PLAN' | 'PERMIT' | 'BILL' | 'AGREEMENT' | 'WARRANTY' | 'PHOTO' | 'OTHER';
   date: string;
   notes?: string;
@@ -167,6 +173,7 @@ export type ConstructionDocument = {
 };
 
 export type ConstructionSuite = {
+  design?: DesignBrief;
   floors: FloorPlan[];
   schedule: WorkTask[];
   agreements: ContractorAgreement[];
