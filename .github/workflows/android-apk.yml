@@ -29,10 +29,10 @@ jobs:
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      ANDROID_KEYSTORE_BASE64: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEYSTORE_PASSWORD || '' }}
+      ANDROID_KEY_ALIAS: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_ALIAS || '' }}
+      ANDROID_KEY_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.ANDROID_KEY_PASSWORD || '' }}
 
     defaults:
       run:
@@ -62,38 +62,70 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Configure release signing when secrets exist
+
+      - name: Configure deterministic release signing
         shell: bash
         run: |
           set -euo pipefail
-          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ] && [ -n "${ANDROID_KEY_ALIAS:-}" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/plot-to-ghar-release.jks"
-            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/plot-to-ghar-release.jks" >> "$GITHUB_ENV"
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "SIGNING_MODE=unsigned" >> "$GITHUB_ENV"
+          elif [[ -z "${ANDROID_KEYSTORE_BASE64:-}" && -z "${ANDROID_KEYSTORE_PASSWORD:-}" && -z "${ANDROID_KEY_ALIAS:-}" && -z "${ANDROID_KEY_PASSWORD:-}" ]]; then
+            echo "SIGNING_MODE=unsigned" >> "$GITHUB_ENV"
+          elif [[ -n "${ANDROID_KEYSTORE_BASE64:-}" && -n "${ANDROID_KEYSTORE_PASSWORD:-}" && -n "${ANDROID_KEY_ALIAS:-}" && -n "${ANDROID_KEY_PASSWORD:-}" ]]; then
+            umask 077
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/plot-to-ghar-release.p12"
+            actual=$(keytool -exportcert -keystore "$RUNNER_TEMP/plot-to-ghar-release.p12" -alias "$ANDROID_KEY_ALIAS" -storepass:env ANDROID_KEYSTORE_PASSWORD | sha256sum | cut -d ' ' -f1)
+            test "$actual" = "1b6ee5904bf74c2bd506f7f7d781cd806e230ceb831c7884bd521ae8a7e0499c"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/plot-to-ghar-release.p12" >> "$GITHUB_ENV"
             echo "SIGNING_MODE=release-keystore" >> "$GITHUB_ENV"
           else
-            echo "SIGNING_MODE=debug-fallback" >> "$GITHUB_ENV"
+            echo "::error::Release signing secrets are incomplete"
+            exit 1
           fi
 
       - name: Build release APK
         run: gradle --no-daemon :app:assembleRelease --stacktrace
 
-      - name: Verify APK
+      - name: Verify APK and distinguish signed from unsigned builds
         shell: bash
         run: |
           set -euo pipefail
-          test -f app/build/outputs/apk/release/app-release.apk
-          cp app/build/outputs/apk/release/app-release.apk ../Plot-to-Ghar-2.7.0.apk
-          unzip -t ../Plot-to-Ghar-2.7.0.apk >/dev/null
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose ../Plot-to-Ghar-2.7.0.apk
-          sha256sum ../Plot-to-Ghar-2.7.0.apk | tee ../Plot-to-Ghar-2.7.0.sha256
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          if [[ "$SIGNING_MODE" == "release-keystore" ]]; then
+            cp app/build/outputs/apk/release/app-release.apk ../Plot-to-Ghar-2.7.1.apk
+            "$tools/apksigner" verify --verbose --print-certs ../Plot-to-Ghar-2.7.1.apk | tee ../signer.txt
+            grep -F 'SHA-256 digest: 1b6ee5904bf74c2bd506f7f7d781cd806e230ceb831c7884bd521ae8a7e0499c' ../signer.txt
+            sha256sum ../Plot-to-Ghar-2.7.1.apk > ../Plot-to-Ghar-2.7.1.sha256
+          else
+            cp app/build/outputs/apk/release/app-release-unsigned.apk ../Plot-to-Ghar-2.7.1-UNSIGNED.apk
+            unzip -t ../Plot-to-Ghar-2.7.1-UNSIGNED.apk >/dev/null
+            "$tools/zipalign" -c -v 4 ../Plot-to-Ghar-2.7.1-UNSIGNED.apk >/dev/null
+            if "$tools/apksigner" verify ../Plot-to-Ghar-2.7.1-UNSIGNED.apk; then
+              echo "::error::Expected unsigned APK"; exit 1
+            fi
+            cp "$tools/lib/apksigner.jar" ../apksigner.jar
+            echo "Unsigned build; NOT an installable release."
+          fi
           printf 'signing_mode=%s\ncommit=%s\n' "$SIGNING_MODE" "$GITHUB_SHA" > ../Plot-to-Ghar-build-info.txt
 
       - uses: actions/upload-artifact@v4
+        if: env.SIGNING_MODE == 'release-keystore'
         with:
-          name: plot-to-ghar-apk-${{ github.sha }}
+          name: plot-to-ghar-release-${{ github.sha }}
           path: |
-            Plot-to-Ghar-2.7.0.apk
-            Plot-to-Ghar-2.7.0.sha256
+            Plot-to-Ghar-2.7.1.apk
+            Plot-to-Ghar-2.7.1.sha256
             Plot-to-Ghar-build-info.txt
           retention-days: 30
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: env.SIGNING_MODE == 'unsigned'
+        with:
+          name: plot-to-ghar-unsigned-for-offline-signing-${{ github.sha }}
+          path: |
+            Plot-to-Ghar-2.7.1-UNSIGNED.apk
+            Plot-to-Ghar-build-info.txt
+            apksigner.jar
+          retention-days: 7
           if-no-files-found: error

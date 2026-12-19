@@ -12,6 +12,10 @@ android/app/build/
 *.aab
 *.keystore
 *.jks
+*.p12
+*.pfx
+signing-password.txt
+android-release-signing/
 *.log
 .env
 .env.*
