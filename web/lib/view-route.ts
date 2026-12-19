@@ -9,7 +9,7 @@ export type WorkspaceRoute = { section: WorkspaceView; feature?: string };
 const allowed: Record<WorkspaceView, readonly string[]> = {
   home: [],
   journey: ['milestones', 'budgets'],
-  build: ['floors', 'estimate', 'schedule', 'materials', 'agreements', 'progress', 'finance', 'documents', 'reports', 'reminders', 'ocr'],
+  build: ['floors', 'design', 'estimate', 'schedule', 'materials', 'agreements', 'progress', 'finance', 'documents', 'reports', 'reminders', 'ocr'],
   add: [],
   ledger: ['expenses', 'funding'],
   more: ['property', 'accounts', 'funding', 'partners', 'cash'],

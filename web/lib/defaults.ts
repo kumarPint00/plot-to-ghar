@@ -137,6 +137,7 @@ export function normalizeState(input?: Partial<ProjectState> | null): ProjectSta
     loans: Array.isArray(input.loans) && input.loans.length ? input.loans : base.loans,
     cashReconciliations: Array.isArray(input.cashReconciliations) ? input.cashReconciliations : [],
     construction: {
+      design: input.construction?.design,
       floors: Array.isArray(input.construction?.floors) ? input.construction.floors : base.construction.floors,
       schedule: Array.isArray(input.construction?.schedule) ? input.construction.schedule : [],
       agreements: Array.isArray(input.construction?.agreements) ? input.construction.agreements : [],
@@ -164,6 +165,13 @@ export function validateProjectState(state: ProjectState) {
     if (!a.name?.trim()) throw new Error('Every account needs a name.');
     if (!Number.isFinite(Number(a.openingBalance))) throw new Error('Invalid opening balance.');
   }
+  const design = state.construction.design;
+  if (design) {
+    if (![design.lengthFt, design.widthFt].every(n => Number.isFinite(n) && n > 0 && n <= 1000)) throw new Error("Invalid plot dimensions.");
+    for (const key of ["frontage", "sideRoad", "ground", "first", "roof", "constraints", "finish", "decisions", "reviewNotes"] as const) {
+      if (typeof design[key] !== "string" || design[key].length > 4000) throw new Error("Invalid design brief field.");
+    }
+  }
   for (const floor of state.construction.floors) {
     if (!floor.id || !floor.name.trim() || !Number.isFinite(floor.areaSqFt) || floor.areaSqFt < 0) throw new Error('Invalid floor area.');
     if (!Number.isFinite(floor.budgetAmount) || floor.budgetAmount < 0) throw new Error('Invalid floor budget.');
@@ -180,6 +188,7 @@ export function validateProjectState(state: ProjectState) {
   }
   for (const doc of state.construction.documents) {
     if (!doc.id || !doc.title.trim() || !doc.date || !Number.isFinite(Date.parse(doc.date))) throw new Error('A document needs a title and valid date.');
+    if (doc.designPromptIds !== undefined && (!Array.isArray(doc.designPromptIds) || doc.designPromptIds.length > 24 || doc.designPromptIds.some(id => typeof id !== "string" || !/^[a-z]{1,40}$/.test(id)))) throw new Error("Invalid design prompt links.");
     if (!Array.isArray(doc.attachments) || doc.attachments.length === 0 || doc.attachments.length > 12) throw new Error('Attach 1–12 files per document.');
   }
   for (const item of state.construction.stockItems) {

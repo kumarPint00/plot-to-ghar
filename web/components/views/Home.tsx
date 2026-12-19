@@ -85,6 +85,7 @@ export function Home({ state, txs, save, openSection }: HomeProps) {
   };
 
   const menu: Array<{ label: string; desc: string; Icon: LucideIcon; tint: string; section: Section; feature?: string; detail: string }> = [
+    { label: 'Design Studio', desc: 'AI prompts & concept gallery', Icon: Pencil, tint: 'mint', section: 'build', feature: 'design', detail: '24 prompts' },
     { label: 'Floor plans', desc: 'Budgets and areas', Icon: Layers3, tint: 'mint', section: 'build', feature: 'floors', detail: state.construction.floors.length + ' zones' },
     { label: 'Materials', desc: 'Inventory and stock', Icon: Package, tint: 'orange', section: 'build', feature: 'materials', detail: totalItems + ' items' },
     { label: 'Schedule', desc: 'Plan and track tasks', Icon: CalendarDays, tint: 'violet', section: 'build', feature: 'schedule', detail: activeSchedules + ' active' },

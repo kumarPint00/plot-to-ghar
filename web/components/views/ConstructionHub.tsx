@@ -6,6 +6,7 @@ import type { ConstructionSuite, ProjectState, Transaction, FloorPlan, WorkTask 
 import { money, PageTitle } from '@/components/ui';
 import { hasScheduleCycle, materialEstimate, plasterEstimate, flooringEstimate } from '@/lib/construction-calcs';
 import { MaterialsView, AgreementsView, ProgressView, FinanceView, RemindersView, ReceiptView } from './ConstructionTools';
+import { DesignStudio } from "./DesignStudio";
 import { DocumentsView, ReportsView } from './ConstructionInsights';
 
 export type SuiteProps = {
@@ -20,6 +21,7 @@ export type UpdateSuite = (patch: Partial<ConstructionSuite>) => Promise<void>;
 
 export const tabs = [
   {id:'floors',title:'Floors',Icon:Building2,description:'Plans and budgets'},
+  {id:'design',title:'Design',Icon:Pencil,description:'Design briefs, visualization prompts and concept gallery'},
   {id:'estimate',title:'Estimator',Icon:Calculator,description:'Material quantities'},
   {id:'schedule',title:'Schedule',Icon:CalendarDays,description:'Milestones & tasks'},
   {id:'materials',title:'Materials',Icon:Package,description:'Inventory & stock'},
@@ -58,6 +60,7 @@ export function ConstructionHub(props: SuiteProps & { initialTab?: BuildTab; onT
         <Icon size={17}/><span>{title}</span></button>)}
     </div>
     <div className="tabSubtitle"><span>{tabs.find(t => t.id === tab)?.description}</span></div>
+    {tab === 'design' && <DesignStudio {...props} patch={patch} />}
     {tab === 'floors' && <FloorsView state={props.state} txs={props.txs} patch={patch} />}
     {tab === 'estimate' && <section className="panel estimatePanel"><div className="sectionHead"><div><h2>Material quantity calculator</h2><p>Use verified measurements to plan purchase allowances.</p></div><Calculator size={23} color="#149c76"/></div><MaterialEstimator/></section>}
     {tab === 'schedule' && <ScheduleView state={props.state} patch={patch} />}
