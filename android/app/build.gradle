@@ -10,11 +10,11 @@ android {
     compileSdk 35
 
     defaultConfig {
-        applicationId 'com.plottoghar.app'
+        applicationId 'com.plottoghar.app.secure'
         minSdk 26
         targetSdk 35
-        versionCode 270
-        versionName '2.7.0'
+        versionCode 271
+        versionName '2.7.1'
         buildConfigField 'String', 'APP_URL', '"https://plot-to-ghar.vercel.app"'
     }
 
@@ -40,8 +40,6 @@ android {
             shrinkResources true
             if (releaseStore && releaseAlias && releaseStorePassword && releaseKeyPassword) {
                 signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
             }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
