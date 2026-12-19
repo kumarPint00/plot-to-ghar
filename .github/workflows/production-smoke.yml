@@ -23,7 +23,7 @@ jobs:
               echo "$body"
               if BODY="$body" node --input-type=module <<'NODE'
           const body = JSON.parse(process.env.BODY);
-          if (body.version !== '2.5.1') process.exit(2);
+          if (body.version !== '2.7.0') process.exit(2);
           if (body.ok !== true) process.exit(3);
           NODE
               then
@@ -31,7 +31,7 @@ jobs:
                 ready=1
                 break
               else
-                echo "The public domain has not reached expected v2.5.1 health yet."
+                echo "The public domain has not reached expected v2.7.0 health yet."
               fi
             else
               cat /tmp/curl.err || true
